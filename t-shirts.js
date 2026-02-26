@@ -63,3 +63,50 @@ const tshirts = [
     quantity: 1
   }
 ]
+
+const { useState } = React;
+
+function App() {
+
+    const [items, setItems] = useState(tshirts); // stores shirts
+
+    const handleChange = (i, val) => {
+        const copy = [...items];
+        copy[i].quantity = parseInt(val); // updates qty
+        setItems(copy);
+    };
+
+    const handleBuy = (i) => {
+        const copy = [...items];
+        copy[i].stock -= copy[i].quantity; // reduces stock
+        copy[i].quantity = 1; // resets qty
+        setItems(copy);
+    };
+
+    return (
+        <div>
+            <h1>T-Shirts</h1>
+            {items.map((s, i) => (
+                <div key={i}>
+
+                    <h3>{s.title}</h3>
+                    <img src={s.image} alt={s.title} width="150" />
+                    <p>${s.price}</p>
+                    <p>{s.stock > 0 ? `Stock: ${s.stock}` : "Out of Stock"}</p>
+
+                    {s.stock > 0 && (
+                        <>
+                            <select value={s.quantity} onChange={e => handleChange(i, e.target.value)}>
+                                {[...Array(s.stock)].map((_, j) => <option key={j} value={j+1}>{j+1}</option>)}
+                            </select>
+                            <button onClick={() => handleBuy(i)}>Buy</button>
+                        </>
+                    )}
+
+                </div>
+            ))}
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
